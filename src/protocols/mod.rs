@@ -11,6 +11,7 @@ pub mod aperture;
 pub mod arpc;
 mod grpc;
 pub mod jetstream;
+pub mod omen;
 pub mod shreder_binary;
 pub mod shredstream;
 pub mod yellowstone;
@@ -47,6 +48,7 @@ pub fn spawn_endpoint(endpoint: Endpoint, ctx: CollectorContext) -> tokio::task:
             Protocol::ApertureTxstream => aperture::run(endpoint, ctx).await,
             Protocol::ShrederBinary => shreder_binary::run(endpoint, ctx).await,
             Protocol::Arpc => arpc::run(endpoint, ctx).await,
+            Protocol::Omen => omen::run(endpoint, ctx).await,
             Protocol::Jetstream => jetstream::run(endpoint, ctx).await,
         }
     })
