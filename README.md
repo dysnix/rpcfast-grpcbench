@@ -7,6 +7,7 @@
 - Aperture txstream
 - Shreder Binary
 - Corvus aRPC v1
+- Corvus Omen (aRPC v3)
 - OrbitFlare Jetstream
 
 It records local receive timestamps for transaction signatures, compares only signatures seen by at least two endpoints, and writes a self-contained HTML report. It does not call RPC or use block time.
@@ -55,6 +56,9 @@ url = "http://fra.binary.shreder.xyz:9991"
 [arpc.corvus_fra]
 url = "http://arpc.fra.corvus-labs.io:20202"
 
+[omen.corvus_fra]
+url = "http://omen.fra.corvus-labs.io:30303"
+
 [jetstream.orbitflare_fra]
 url = "http://fra.jetstream.orbitflare.com"
 ```
@@ -65,6 +69,7 @@ windows (and for Aperture's message-size limits). It is not a request-count queu
 For Aperture endpoints, `include_simulation` requests transaction simulation results and defaults to `false`.
 For Aperture endpoints, `batch_mode` uses `SubscribeTransactionBatches` and defaults to `false`; the normal mode uses `SubscribeTransactions`.
 Shared Corvus aRPC endpoints are IP-allowlisted and do not need a token; dedicated endpoints can set `x_token` or `x_token_env`.
+Corvus Omen authenticates by egress IP only, per metro, and never sends a token: use plain `http://omen.<metro>.corvus-labs.io:30303` (`fra`, `ams`, `lon`, `nyc`, `tyo`, `dub`, `sgp`, `slc`, `sqq`). Omen streams pre-execution transactions with votes included. It may refuse a subscription with no `account_include` keys (`ACK_REASON_FILTER_TOO_BROAD`) when its firehose capacity is full; the collector then retries with backoff.
 OrbitFlare's public Jetstream endpoints normally use plain `http://`; use `https://` only for an endpoint that explicitly enables TLS.
 
 ## Report Semantics

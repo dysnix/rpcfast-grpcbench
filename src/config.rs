@@ -12,6 +12,7 @@ pub enum Protocol {
     ApertureTxstream,
     ShrederBinary,
     Arpc,
+    Omen,
     Jetstream,
 }
 
@@ -23,6 +24,7 @@ impl Protocol {
             Self::ApertureTxstream => "aperture-txstream",
             Self::ShrederBinary => "shreder-binary",
             Self::Arpc => "arpc",
+            Self::Omen => "omen",
             Self::Jetstream => "jetstream",
         }
     }
@@ -34,6 +36,7 @@ impl Protocol {
             Self::ApertureTxstream => "Aperture txstream",
             Self::ShrederBinary => "Shreder Binary",
             Self::Arpc => "aRPC",
+            Self::Omen => "Omen",
             Self::Jetstream => "Jetstream",
         }
     }
@@ -73,6 +76,8 @@ pub struct Config {
     pub shreder_binary: BTreeMap<String, EndpointConfig>,
     #[serde(default)]
     pub arpc: BTreeMap<String, EndpointConfig>,
+    #[serde(default)]
+    pub omen: BTreeMap<String, EndpointConfig>,
     #[serde(default)]
     pub jetstream: BTreeMap<String, EndpointConfig>,
 }
@@ -170,6 +175,10 @@ impl Config {
             endpoints.push(generic_endpoint(alias, entry, Protocol::Arpc)?);
         }
 
+        for (alias, entry) in &self.omen {
+            endpoints.push(generic_endpoint(alias, entry, Protocol::Omen)?);
+        }
+
         for (alias, entry) in &self.jetstream {
             endpoints.push(generic_endpoint(alias, entry, Protocol::Jetstream)?);
         }
@@ -183,6 +192,7 @@ impl Config {
             + self.aperture_txstream.len()
             + self.shreder_binary.len()
             + self.arpc.len()
+            + self.omen.len()
             + self.jetstream.len();
         if endpoint_count < 2 {
             return Err(anyhow!("configure at least two endpoints to compare"));
@@ -251,6 +261,9 @@ mod tests {
                 [arpc.corvus]
                 url = "http://arpc.fra.corvus-labs.io:20202"
 
+                [omen.corvus]
+                url = "http://omen.fra.corvus-labs.io:30303"
+
                 [jetstream.orbit]
                 url = "http://fra.jetstream.orbitflare.com"
             "#,
@@ -258,9 +271,10 @@ mod tests {
         .expect("parse config");
 
         let endpoints = config.endpoints().expect("resolve endpoints");
-        assert_eq!(endpoints.len(), 3);
+        assert_eq!(endpoints.len(), 4);
         assert_eq!(endpoints[0].protocol, Protocol::ShrederBinary);
         assert_eq!(endpoints[1].protocol, Protocol::Arpc);
-        assert_eq!(endpoints[2].protocol, Protocol::Jetstream);
+        assert_eq!(endpoints[2].protocol, Protocol::Omen);
+        assert_eq!(endpoints[3].protocol, Protocol::Jetstream);
     }
 }

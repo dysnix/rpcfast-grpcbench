@@ -18,6 +18,11 @@ pub mod arpc {
     include!(concat!(env!("OUT_DIR"), "/arpc.rs"));
 }
 
+pub mod omen {
+    #![allow(dead_code)]
+    include!(concat!(env!("OUT_DIR"), "/omen/arpc.rs"));
+}
+
 pub mod jetstream {
     #![allow(dead_code)]
     include!(concat!(env!("OUT_DIR"), "/jetstream.rs"));
