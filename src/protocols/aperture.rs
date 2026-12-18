@@ -4,7 +4,8 @@ use crate::observation::{EndpointKey, Timing};
 use anyhow::{Context, Result};
 use aperture_grpc_client::{
     aperture_client::ApertureClient, ApertureClientConfig, DecodedTransaction,
-    DecodedTransactionBatch, SubscribeFilters, SubscribeTransactionsRequest, VoteFilter,
+    DecodedTransactionBatch, SimulationConfig, SimulationInclude, SubscribeFilters,
+    SubscribeTransactionsRequest, VoteFilter,
 };
 use chrono::Utc;
 use futures::StreamExt;
@@ -44,6 +45,7 @@ async fn subscribe_once(endpoint: &Endpoint, ctx: &CollectorContext) -> Result<(
         &ctx.account_include,
         endpoint.signatures_only,
         endpoint.include_simulation,
+        endpoint.full_simulation,
     )?;
     info!(
         endpoint = endpoint.alias,
@@ -241,7 +243,7 @@ fn subscribe_request(
     endpoint: &Endpoint,
     filters: SubscribeFilters,
 ) -> Result<tonic_aperture::Request<SubscribeTransactionsRequest>> {
-    let features = if endpoint.include_simulation {
+    let features = if endpoint.include_simulation || endpoint.full_simulation {
         "txstream,simulation"
     } else {
         "txstream"
@@ -262,11 +264,15 @@ fn subscribe_filters(
     accounts: &[String],
     signatures_only: bool,
     include_simulation: bool,
+    full_simulation: bool,
 ) -> Result<SubscribeFilters> {
     let mut filters = SubscribeFilters::default()
         .vote(VoteFilter::All)
         .with_signatures_only(signatures_only)
         .with_include_simulation(include_simulation);
+    if full_simulation {
+        filters = filters.simulation_config(full_simulation_config());
+    }
     for account in accounts {
         filters = filters.include_account(
             Pubkey::from_str(account)
@@ -277,17 +283,43 @@ fn subscribe_filters(
     Ok(filters)
 }
 
+/// Every optional simulation result Aperture can attach to a transaction.
+fn full_simulation_config() -> SimulationConfig {
+    SimulationConfig {
+        include: Some(SimulationInclude {
+            compute_units: true,
+            account_deltas: true,
+            token_balance_deltas: true,
+            inner_instructions: true,
+            logs: true,
+            return_data: true,
+        }),
+        ..SimulationConfig::default()
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{primary_signature, subscribe_filters};
+    use super::{full_simulation_config, primary_signature, subscribe_filters};
     use aperture_grpc_client::DecodedTransaction;
     use solana_sdk::signature::Signature;
 
     #[test]
     fn subscribe_filters_forward_include_simulation() {
-        let filters = subscribe_filters(&[], true, true).expect("build filters");
+        let filters = subscribe_filters(&[], true, true, false).expect("build filters");
         assert!(filters.signatures_only);
         assert!(filters.include_simulation);
+        assert_eq!(filters.simulation_config, None);
+    }
+
+    #[test]
+    fn full_simulation_requests_every_result() {
+        let filters = subscribe_filters(&[], false, false, true).expect("build filters");
+        assert!(!filters.include_simulation);
+        assert_eq!(filters.simulation_config, Some(full_simulation_config()));
+        let include = full_simulation_config().include.expect("include");
+        assert!(include.compute_units && include.account_deltas && include.token_balance_deltas);
+        assert!(include.inner_instructions && include.logs && include.return_data);
     }
 
     #[test]

@@ -50,6 +50,7 @@ url = "https://aperture-grpc.rpcfast.com:443"
 x_token_env = "APERTURE_X_TOKEN"
 signatures_only = true
 include_simulation = false
+full_simulation = false
 batch_mode = false
 
 [shreder_binary.fra]
@@ -69,6 +70,7 @@ Endpoint table names become report aliases. Tokens can be supplied inline with `
 `buffer_size` is a byte count used for the gRPC clients' HTTP/2 stream and connection receive
 windows (and for Aperture's message-size limits). It is not a request-count queue capacity.
 For Aperture endpoints, `include_simulation` requests transaction simulation results and defaults to `false`.
+For Aperture endpoints, `full_simulation` also asks for every optional simulation result (compute units, account and token balance deltas, inner instructions, logs, return data) and defaults to `false`.
 For Aperture endpoints, `batch_mode` uses `SubscribeTransactionBatches` and defaults to `false`; the normal mode uses `SubscribeTransactions`.
 Shared Corvus aRPC endpoints are IP-allowlisted and do not need a token; dedicated endpoints can set `x_token` or `x_token_env`.
 Corvus Omen authenticates by egress IP only, per metro, and never sends a token: use plain `http://omen.<metro>.corvus-labs.io:30303` (`fra`, `ams`, `lon`, `nyc`, `tyo`, `dub`, `sgp`, `slc`, `sqq`). Omen streams pre-execution transactions with votes included. It may refuse a subscription with no `account_include` keys (`ACK_REASON_FILTER_TOO_BROAD`) when its firehose capacity is full; the collector then retries with backoff.

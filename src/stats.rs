@@ -561,6 +561,7 @@ mod tests {
             token: String::new(),
             signatures_only: true,
             include_simulation: false,
+            full_simulation: false,
             batch_mode: false,
         }
     }
