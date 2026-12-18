@@ -47,10 +47,15 @@ pub struct PairwiseSummary {
     pub slower_protocol: String,
     pub shared_signatures: u64,
     pub wins: u64,
+    /// Shared signatures the slower endpoint delivered first.
+    pub losses: u64,
     pub win_pct: f64,
     /// Signed lead of the faster endpoint over every shared transaction,
     /// including those it lost; negative means it was behind.
     pub avg_lead_us: Option<i64>,
+    pub p01_lead_us: Option<i64>,
+    pub p05_lead_us: Option<i64>,
+    pub p10_lead_us: Option<i64>,
     pub median_lead_us: Option<i64>,
     pub p90_lead_us: Option<i64>,
     pub p95_lead_us: Option<i64>,
@@ -238,11 +243,11 @@ pub fn compute_stats(
     let mut pairwise = Vec::new();
     for ((left, right), mut acc) in pair_acc {
         let left_is_winner = acc.left_wins >= acc.right_wins;
-        let (faster, slower, wins, mut lead_us) = if left_is_winner {
-            (left, right, acc.left_wins, acc.left_lead_us)
+        let (faster, slower, wins, losses, mut lead_us) = if left_is_winner {
+            (left, right, acc.left_wins, acc.right_wins, acc.left_lead_us)
         } else {
             let right_lead_us = acc.left_lead_us.drain(..).map(|value| -value).collect();
-            (right, left, acc.right_wins, right_lead_us)
+            (right, left, acc.right_wins, acc.left_wins, right_lead_us)
         };
         lead_us.sort_unstable();
         pairwise.push(PairwiseSummary {
@@ -252,8 +257,12 @@ pub fn compute_stats(
             slower_protocol: slower.protocol,
             shared_signatures: acc.shared,
             wins,
+            losses,
             win_pct: pct(wins, acc.shared),
             avg_lead_us: average(&lead_us),
+            p01_lead_us: percentile_sorted(&lead_us, 0.01),
+            p05_lead_us: percentile_sorted(&lead_us, 0.05),
+            p10_lead_us: percentile_sorted(&lead_us, 0.10),
             median_lead_us: percentile_sorted(&lead_us, 0.50),
             p90_lead_us: percentile_sorted(&lead_us, 0.90),
             p95_lead_us: percentile_sorted(&lead_us, 0.95),
@@ -455,6 +464,8 @@ mod tests {
         assert_eq!(pair.slower_alias, "ap");
         assert_eq!(pair.shared_signatures, 3);
         assert_eq!(pair.wins, 2);
+        assert_eq!(pair.losses, 1);
+        assert_eq!(pair.p01_lead_us, Some(-100));
         assert_eq!(pair.win_pct, 100.0 * 2.0 / 3.0);
         // Signed leads: -100, 200, 500.
         assert_eq!(pair.avg_lead_us, Some(200));
