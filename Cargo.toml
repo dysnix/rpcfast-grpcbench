@@ -29,7 +29,7 @@ tracing-subscriber = { version = "0.3.19", features = ["env-filter"] }
 toml = "0.8.23"
 yellowstone-grpc-client = "6.1.0"
 yellowstone-grpc-proto = "6.1.0"
-aperture-grpc-client = "0.4.0"
+aperture-grpc-client = "0.6.1"
 
 [build-dependencies]
 protobuf-src = "1.1.0"

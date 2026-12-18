@@ -50,6 +50,7 @@ pub struct Endpoint {
     pub token: String,
     pub signatures_only: bool,
     pub include_simulation: bool,
+    pub full_simulation: bool,
     pub batch_mode: bool,
 }
 
@@ -103,6 +104,8 @@ pub struct ApertureEndpointConfig {
     #[serde(default)]
     pub include_simulation: bool,
     #[serde(default)]
+    pub full_simulation: bool,
+    #[serde(default)]
     pub batch_mode: bool,
 }
 
@@ -139,6 +142,7 @@ impl Config {
                 token: resolve_token(entry.x_token.as_deref(), entry.x_token_env.as_deref())?,
                 signatures_only: true,
                 include_simulation: false,
+                full_simulation: false,
                 batch_mode: false,
             });
         }
@@ -151,6 +155,7 @@ impl Config {
                 token: resolve_token(entry.x_token.as_deref(), entry.x_token_env.as_deref())?,
                 signatures_only: true,
                 include_simulation: false,
+                full_simulation: false,
                 batch_mode: false,
             });
         }
@@ -163,6 +168,7 @@ impl Config {
                 token: resolve_token(entry.x_token.as_deref(), entry.x_token_env.as_deref())?,
                 signatures_only: entry.signatures_only,
                 include_simulation: entry.include_simulation,
+                full_simulation: entry.full_simulation,
                 batch_mode: entry.batch_mode,
             });
         }
@@ -209,6 +215,7 @@ fn generic_endpoint(alias: &str, entry: &EndpointConfig, protocol: Protocol) -> 
         token: resolve_token(entry.x_token.as_deref(), entry.x_token_env.as_deref())?,
         signatures_only: true,
         include_simulation: false,
+        full_simulation: false,
         batch_mode: false,
     })
 }
@@ -239,6 +246,7 @@ mod tests {
                 [aperture_txstream.simulated]
                 url = "https://simulated.example.com"
                 include_simulation = true
+                full_simulation = true
                 batch_mode = true
             "#,
         )
@@ -246,8 +254,10 @@ mod tests {
 
         let endpoints = config.endpoints().expect("resolve endpoints");
         assert!(!endpoints[0].include_simulation);
+        assert!(!endpoints[0].full_simulation);
         assert!(!endpoints[0].batch_mode);
         assert!(endpoints[1].include_simulation);
+        assert!(endpoints[1].full_simulation);
         assert!(endpoints[1].batch_mode);
     }
 
