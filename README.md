@@ -27,6 +27,8 @@ cargo run --release -- --config grpcbench.toml --duration 60s --output report.ht
 
 Open `report.html` in a browser.
 
+Add `--json-output results.json` to also write the same figures as JSON (`meta` and `stats`), for scripts and other report generators. The file has no endpoint URLs or tokens. Pairwise entries are oriented to the endpoint that won more often; `p01_lead_us`, `p05_lead_us` and `p10_lead_us` are there so a consumer can turn the lead around for the other endpoint.
+
 ## TOML Config
 
 ```toml

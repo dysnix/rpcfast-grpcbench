@@ -4,7 +4,7 @@ use clap::Parser;
 use config::read_config;
 use observation::ObservationStore;
 use protocols::{spawn_endpoint, CollectorContext};
-use report::{render_report, render_terminal_report, ReportMeta};
+use report::{render_json, render_report, render_terminal_report, ReportMeta};
 use std::path::PathBuf;
 use std::sync::{
     atomic::{AtomicBool, Ordering},
@@ -40,6 +40,10 @@ struct Args {
     /// HTML report output path.
     #[arg(short, long, default_value = "grpcbench-report.html")]
     output: PathBuf,
+
+    /// Also write the results as JSON to this path.
+    #[arg(long)]
+    json_output: Option<PathBuf>,
 }
 
 #[tokio::main]
@@ -135,6 +139,11 @@ async fn main() -> Result<()> {
     let html = render_report(&meta, &endpoints, &stats);
     std::fs::write(&args.output, html)
         .with_context(|| format!("write report {}", args.output.display()))?;
+
+    if let Some(path) = &args.json_output {
+        let json = render_json(&meta, &stats).context("serialize JSON results")?;
+        std::fs::write(path, json).with_context(|| format!("write JSON {}", path.display()))?;
+    }
 
     println!(
         "{}",

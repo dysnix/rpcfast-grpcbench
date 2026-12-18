@@ -24,6 +24,16 @@ pub struct ReportMeta {
     pub account_include: Vec<String>,
 }
 
+/// Machine-readable results: the same figures as the HTML report. Endpoint URLs
+/// and tokens are left out, so the file is safe to pass on.
+pub fn render_json(meta: &ReportMeta, stats: &BenchmarkStats) -> serde_json::Result<String> {
+    serde_json::to_string_pretty(&serde_json::json!({
+        "version": env!("CARGO_PKG_VERSION"),
+        "meta": meta,
+        "stats": stats,
+    }))
+}
+
 pub fn render_report(meta: &ReportMeta, endpoints: &[Endpoint], stats: &BenchmarkStats) -> String {
     let payload = serde_json::json!({
         "meta": meta,
@@ -735,6 +745,37 @@ mod tests {
     }
 
     #[test]
+    fn json_results_carry_meta_and_stats() {
+        let now = Utc::now();
+        let meta = ReportMeta {
+            generated_at: now,
+            started_at: now,
+            finished_at: now,
+            duration_secs: 60,
+            warmup_secs: 5,
+            endpoint_count: 2,
+            account_include: vec!["program".to_string()],
+        };
+        let stats = BenchmarkStats {
+            endpoint_summaries: Vec::new(),
+            pairwise: Vec::new(),
+            batch_positions: Vec::new(),
+            total_unique_signatures: 7,
+            race_eligible_signatures: 6,
+            full_coverage_signatures: 5,
+            configured_endpoint_count: 2,
+        };
+
+        let json: serde_json::Value =
+            serde_json::from_str(&render_json(&meta, &stats).unwrap()).unwrap();
+
+        assert_eq!(json["version"], env!("CARGO_PKG_VERSION"));
+        assert_eq!(json["meta"]["duration_secs"], 60);
+        assert_eq!(json["meta"]["account_include"][0], "program");
+        assert_eq!(json["stats"]["total_unique_signatures"], 7);
+    }
+
+    #[test]
     fn batch_position_analysis_is_collapsed_by_default() {
         let now = Utc::now();
         let meta = ReportMeta {
@@ -822,8 +863,12 @@ mod tests {
                 slower_protocol: "aperture-txstream".to_string(),
                 shared_signatures: 1,
                 wins: 1,
+                losses: 0,
                 win_pct: 100.0,
                 avg_lead_us: Some(1),
+                p01_lead_us: Some(1),
+                p05_lead_us: Some(1),
+                p10_lead_us: Some(1),
                 median_lead_us: Some(1),
                 p90_lead_us: Some(1),
                 p95_lead_us: Some(1),
@@ -881,8 +926,12 @@ mod tests {
                 slower_protocol: "Aperture txstream".to_string(),
                 shared_signatures: 1,
                 wins: 1,
+                losses: 0,
                 win_pct: 100.0,
                 avg_lead_us: Some(1),
+                p01_lead_us: Some(1),
+                p05_lead_us: Some(1),
+                p10_lead_us: Some(1),
                 median_lead_us: Some(1),
                 p90_lead_us: Some(1),
                 p95_lead_us: Some(1),
