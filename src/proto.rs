@@ -27,3 +27,8 @@ pub mod jetstream {
     #![allow(dead_code)]
     include!(concat!(env!("OUT_DIR"), "/jetstream.rs"));
 }
+
+pub mod yellowstone_deshred {
+    #![allow(dead_code)]
+    include!(concat!(env!("OUT_DIR"), "/geyser.rs"));
+}
