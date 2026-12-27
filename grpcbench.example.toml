@@ -12,6 +12,11 @@ account_include = ["CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK"]
 url = "https://solana-yellowstone-grpc.rpcfast.com:443"
 x_token_env = "YELLOWSTONE_X_TOKEN"
 
+# Pre-execution transactions over SubscribeDeshred; only Triton's servers implement it.
+[yellowstone_deshred.triton]
+url = "https://your-endpoint.mainnet.rpcpool.com:443"
+x_token_env = "TRITON_X_TOKEN"
+
 [jito_shredstream.jito]
 url = "https://solana-shredstream-grpc.rpcfast.com:443"
 x_token_env = "JITO_SHREDSTREAM_X_TOKEN"

@@ -15,6 +15,7 @@ fn main() {
                 "protos/shreder-binary.proto",
                 "protos/arpc.proto",
                 "protos/jetstream.proto",
+                "protos/yellowstone-deshred.proto",
             ],
             &["protos"],
         )

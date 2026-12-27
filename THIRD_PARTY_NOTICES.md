@@ -25,3 +25,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+`protos/yellowstone-deshred.proto` is a subset of `geyser.proto` from
+[`rpcpool/yellowstone-grpc`](https://github.com/rpcpool/yellowstone-grpc),
+licensed under the Apache License 2.0.

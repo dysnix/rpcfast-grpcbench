@@ -8,6 +8,7 @@ use std::time::Duration;
 #[serde(rename_all = "kebab-case")]
 pub enum Protocol {
     Yellowstone,
+    YellowstoneDeshred,
     JitoShredstream,
     ApertureTxstream,
     ShrederBinary,
@@ -20,6 +21,7 @@ impl Protocol {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Yellowstone => "yellowstone",
+            Self::YellowstoneDeshred => "yellowstone-deshred",
             Self::JitoShredstream => "jito-shredstream",
             Self::ApertureTxstream => "aperture-txstream",
             Self::ShrederBinary => "shreder-binary",
@@ -32,6 +34,7 @@ impl Protocol {
     pub fn label(self) -> &'static str {
         match self {
             Self::Yellowstone => "Yellowstone",
+            Self::YellowstoneDeshred => "Yellowstone deshred",
             Self::JitoShredstream => "Jito ShredStream",
             Self::ApertureTxstream => "Aperture txstream",
             Self::ShrederBinary => "Shreder Binary",
@@ -69,6 +72,8 @@ pub struct Config {
     pub account_include: Vec<String>,
     #[serde(default)]
     pub yellowstone: BTreeMap<String, EndpointConfig>,
+    #[serde(default)]
+    pub yellowstone_deshred: BTreeMap<String, EndpointConfig>,
     #[serde(default)]
     pub jito_shredstream: BTreeMap<String, EndpointConfig>,
     #[serde(default)]
@@ -147,6 +152,14 @@ impl Config {
             });
         }
 
+        for (alias, entry) in &self.yellowstone_deshred {
+            endpoints.push(generic_endpoint(
+                alias,
+                entry,
+                Protocol::YellowstoneDeshred,
+            )?);
+        }
+
         for (alias, entry) in &self.jito_shredstream {
             endpoints.push(Endpoint {
                 alias: alias.clone(),
@@ -194,6 +207,7 @@ impl Config {
 
     fn validate(&self) -> Result<()> {
         let endpoint_count = self.yellowstone.len()
+            + self.yellowstone_deshred.len()
             + self.jito_shredstream.len()
             + self.aperture_txstream.len()
             + self.shreder_binary.len()
@@ -265,6 +279,9 @@ mod tests {
     fn additional_protocol_sections_resolve_to_endpoints() {
         let config: Config = toml::from_str(
             r#"
+                [yellowstone_deshred.triton]
+                url = "https://example.rpcpool.com"
+
                 [shreder_binary.fra]
                 url = "http://fra.binary.shreder.xyz:9991"
 
@@ -281,10 +298,11 @@ mod tests {
         .expect("parse config");
 
         let endpoints = config.endpoints().expect("resolve endpoints");
-        assert_eq!(endpoints.len(), 4);
-        assert_eq!(endpoints[0].protocol, Protocol::ShrederBinary);
-        assert_eq!(endpoints[1].protocol, Protocol::Arpc);
-        assert_eq!(endpoints[2].protocol, Protocol::Omen);
-        assert_eq!(endpoints[3].protocol, Protocol::Jetstream);
+        assert_eq!(endpoints.len(), 5);
+        assert_eq!(endpoints[0].protocol, Protocol::YellowstoneDeshred);
+        assert_eq!(endpoints[1].protocol, Protocol::ShrederBinary);
+        assert_eq!(endpoints[2].protocol, Protocol::Arpc);
+        assert_eq!(endpoints[3].protocol, Protocol::Omen);
+        assert_eq!(endpoints[4].protocol, Protocol::Jetstream);
     }
 }

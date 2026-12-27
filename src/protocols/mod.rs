@@ -15,6 +15,7 @@ pub mod omen;
 pub mod shreder_binary;
 pub mod shredstream;
 pub mod yellowstone;
+pub mod yellowstone_deshred;
 
 pub(crate) fn http2_window_size(buffer_size: usize) -> u32 {
     u32::try_from(buffer_size).unwrap_or(u32::MAX)
@@ -44,6 +45,7 @@ pub fn spawn_endpoint(endpoint: Endpoint, ctx: CollectorContext) -> tokio::task:
     tokio::spawn(async move {
         match endpoint.protocol {
             Protocol::Yellowstone => yellowstone::run(endpoint, ctx).await,
+            Protocol::YellowstoneDeshred => yellowstone_deshred::run(endpoint, ctx).await,
             Protocol::JitoShredstream => shredstream::run(endpoint, ctx).await,
             Protocol::ApertureTxstream => aperture::run(endpoint, ctx).await,
             Protocol::ShrederBinary => shreder_binary::run(endpoint, ctx).await,

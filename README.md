@@ -3,6 +3,7 @@
 `rpcfast-grpcbench` compares Solana transaction stream delivery speed across:
 
 - Yellowstone gRPC
+- Yellowstone gRPC `SubscribeDeshred` (Triton)
 - Jito ShredStream `SubscribeEntries`
 - Aperture txstream
 - Shreder Binary
@@ -17,6 +18,7 @@ It records local receive timestamps for transaction signatures, compares only si
 ```bash
 cp grpcbench.example.toml grpcbench.toml
 export YELLOWSTONE_X_TOKEN=...
+export TRITON_X_TOKEN=...
 export JITO_SHREDSTREAM_X_TOKEN=...
 export APERTURE_X_TOKEN=...
 export SHREDER_BINARY_X_TOKEN=... # only when the endpoint requires it
@@ -40,6 +42,10 @@ buffer_size = 4194304
 [yellowstone.rpcfast]
 url = "https://solana-yellowstone-grpc.rpcfast.com:443"
 x_token_env = "YELLOWSTONE_X_TOKEN"
+
+[yellowstone_deshred.triton]
+url = "https://your-endpoint.mainnet.rpcpool.com:443"
+x_token_env = "TRITON_X_TOKEN"
 
 [jito_shredstream.jito]
 url = "https://jito-shredstream.example.com:443"
@@ -74,6 +80,7 @@ For Aperture endpoints, `full_simulation` also asks for every optional simulatio
 For Aperture endpoints, `batch_mode` uses `SubscribeTransactionBatches` and defaults to `false`; the normal mode uses `SubscribeTransactions`.
 Shared Corvus aRPC endpoints are IP-allowlisted and do not need a token; dedicated endpoints can set `x_token` or `x_token_env`.
 Corvus Omen authenticates by egress IP only, per metro, and never sends a token: use plain `http://omen.<metro>.corvus-labs.io:30303` (`fra`, `ams`, `lon`, `nyc`, `tyo`, `dub`, `sgp`, `slc`, `sqq`). Omen streams pre-execution transactions with votes included. It may refuse a subscription with no `account_include` keys (`ACK_REASON_FILTER_TOO_BROAD`) when its firehose capacity is full; the collector then retries with backoff.
+`yellowstone_deshred` uses `SubscribeDeshred`, which streams pre-execution transactions. Only Triton's servers implement it; the open-source plugin answers `UNIMPLEMENTED`.
 OrbitFlare's public Jetstream endpoints normally use plain `http://`; use `https://` only for an endpoint that explicitly enables TLS.
 
 ## Report Semantics
